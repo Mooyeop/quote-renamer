@@ -43,7 +43,7 @@ Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [Files]
 Source: "{#StageDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#AliasSource}"; DestDir: "{app}"; Flags: onlyifdoesntexist
+Source: "{#AliasSource}"; DestDir: "{app}"; DestName: "company_aliases.json"; Flags: onlyifdoesntexist
 Source: "{#StageDir}\tesseract\*"; DestDir: "{app}\tesseract"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
