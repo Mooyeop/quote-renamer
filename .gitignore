@@ -8,3 +8,5 @@ release/
 *.zip
 company_aliases.local.json
 installer_output/
+release_internal/
+installer_output_internal/

@@ -6,6 +6,19 @@
 #define MyAppVersion "1.2.6"
 #define MyAppExeName "QuoteRenamer.exe"
 
+#ifdef InternalBuild
+  #define StageDir "release_internal"
+  #define AliasSource "release_internal\company_aliases.json"
+  #define InstallerDir "installer_output_internal"
+  #define InstallerName "QuoteRenamer_Internal_Setup"
+#else
+  #define StageDir "release"
+  ; Do not read the public alias file from a potentially stale staging directory.
+  #define AliasSource "packaging\company_aliases.example.json"
+  #define InstallerDir "installer_output"
+  #define InstallerName "QuoteRenamer_Setup"
+#endif
+
 [Setup]
 AppId={{7633398E-B6DC-48F6-9A74-68AF6735E35A}
 AppName={#MyAppName}
@@ -14,8 +27,8 @@ DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-OutputDir=installer_output
-OutputBaseFilename=QuoteRenamer_Setup
+OutputDir={#InstallerDir}
+OutputBaseFilename={#InstallerName}
 SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2
@@ -29,9 +42,9 @@ RestartApplications=no
 Name: "korean"; MessagesFile: "compiler:Languages\Korean.isl"
 
 [Files]
-Source: "release\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
-Source: "release\company_aliases.json"; DestDir: "{app}"; Flags: onlyifdoesntexist
-Source: "release\tesseract\*"; DestDir: "{app}\tesseract"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#StageDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#AliasSource}"; DestDir: "{app}"; Flags: onlyifdoesntexist
+Source: "{#StageDir}\tesseract\*"; DestDir: "{app}\tesseract"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

@@ -1,57 +1,69 @@
 @echo off
-if not exist venv (
-    echo ¸ÕÀú setup.bat À» ½ÇÇàÇØ¼­ °³¹ß¿ë °¡»óÈ¯°æÀ» ¸¸µé¾îÁÖ¼¼¿ä.
+setlocal
+cd /d "%~dp0" || exit /b 1
+set "STAGE=release"
+set "ALIASES=packaging\company_aliases.example.json"
+if /I "%~1"=="--internal" (
+    set "STAGE=release_internal"
+    set "ALIASES=company_aliases.local.json"
+) else if not "%~1"=="" (
+    echo Usage: build_release.bat [--internal]
+    exit /b 1
+)
+if not "%~2"=="" exit /b 1
+if not exist "%ALIASES%" (
+    echo [Error] Missing alias input: "%ALIASES%"
+    exit /b 1
+)
+if not exist "venv\Scripts\activate.bat" (
+    echo ë¨¼ì € setup.bat ì„ ì‹¤í–‰í•´ì„œ ê°œë°œìš© ê°€ìƒí™˜ê²½ì„ ë§Œë“¤ì–´ì£¼ì„¸ìš”.
     pause
     exit /b 1
 )
 
-call venv\Scripts\activate.bat
+call "venv\Scripts\activate.bat"
+if errorlevel 1 exit /b 1
 
 where pyinstaller >nul 2>nul
 if errorlevel 1 (
-    echo pyinstaller ¼³Ä¡ Áß...
+    echo pyinstaller ì„¤ì¹˜ ì¤‘...
     pip install pyinstaller
+    if errorlevel 1 exit /b 1
 )
 
+if not exist "%STAGE%\tesseract\tessdata" mkdir "%STAGE%\tesseract\tessdata"
+copy /Y "%ALIASES%" "%STAGE%\company_aliases.json" >nul || exit /b 1
+
 echo.
-echo === exe ºôµå Áß (¸î ºÐ °É¸± ¼ö ÀÖÀ½) ===
+echo === exe ë¹Œë“œ ì¤‘ (ëª‡ ë¶„ ê±¸ë¦´ ìˆ˜ ìžˆìŒ) ===
 pyinstaller --onefile --windowed --icon icon.ico --add-data "icon.ico;." --name "QuoteRenamer" --distpath dist --workpath build --specpath . app.py
 if errorlevel 1 (
-    echo [¿À·ù] ºôµå ½ÇÆÐ
+    echo [ì˜¤ë¥˜] ë¹Œë“œ ì‹¤íŒ¨
     pause
     exit /b 1
 )
 
-if not exist release mkdir release
-if not exist release\tesseract\tessdata mkdir release\tesseract\tessdata
+copy /Y "dist\QuoteRenamer.exe" "%STAGE%\" >nul || exit /b 1
 
-copy /Y "dist\QuoteRenamer.exe" release\ >nul
-
-if exist company_aliases.local.json (
-    echo company_aliases.local.json ¹ß°ß - ½ÇÁ¦ °Å·¡Ã³ ¸ÅÇÎÀ» ¹èÆ÷ÆÇ¿¡ ´ã½À´Ï´Ù.
-    copy /Y company_aliases.local.json "release\company_aliases.json" >nul
-) else (
-    echo company_aliases.local.json ÀÌ ¾ø¾î ¿¹½Ã¿ë company_aliases.json À» ´ã½À´Ï´Ù.
-    copy /Y company_aliases.json release\ >nul
-)
-
-set TESS_DIR=C:\Program Files\Tesseract-OCR
+set "TESS_DIR=C:\Program Files\Tesseract-OCR"
 if not exist "%TESS_DIR%\tesseract.exe" (
     echo.
-    echo [°æ°í] "%TESS_DIR%" ¿¡¼­ Tesseract¸¦ Ã£Áö ¸øÇØ release\tesseract ¸¦ Ã¤¿ìÁö ¸øÇß½À´Ï´Ù.
-    echo         ÀÌ PC¿¡ Tesseract-OCRÀÌ ¼³Ä¡µÇ¾î ÀÖ¾î¾ß ¹èÆ÷ÆÇ¿¡ OCR ¿£ÁøÀ» ´ãÀ» ¼ö ÀÖ½À´Ï´Ù.
-    echo         exe¿Í company_aliases.json Àº Á¤»óÀûÀ¸·Î release Æú´õ¿¡ ÁØºñµÇ¾ú½À´Ï´Ù.
+    echo [ê²½ê³ ] "%TESS_DIR%" ì—ì„œ Tesseractë¥¼ ì°¾ì§€ ëª»í•´ release\tesseract ë¥¼ ì±„ìš°ì§€ ëª»í–ˆìŠµë‹ˆë‹¤.
+    echo         ì´ PCì— Tesseract-OCRì´ ì„¤ì¹˜ë˜ì–´ ìžˆì–´ì•¼ ë°°í¬íŒì— OCR ì—”ì§„ì„ ë‹´ì„ ìˆ˜ ìžˆìŠµë‹ˆë‹¤.
+    echo         exeì™€ company_aliases.json ì€ ì •ìƒì ìœ¼ë¡œ release í´ë”ì— ì¤€ë¹„ë˜ì—ˆìŠµë‹ˆë‹¤.
     pause
     exit /b 0
 )
 
-copy /Y "%TESS_DIR%\tesseract.exe" release\tesseract\ >nul
-copy /Y "%TESS_DIR%\*.dll" release\tesseract\ >nul
-copy /Y "%TESS_DIR%\tessdata\eng.traineddata" release\tesseract\tessdata\ >nul
-copy /Y "%TESS_DIR%\tessdata\kor.traineddata" release\tesseract\tessdata\ >nul
+copy /Y "%TESS_DIR%\tesseract.exe" "%STAGE%\tesseract\" >nul || exit /b 1
+copy /Y "%TESS_DIR%\*.dll" "%STAGE%\tesseract\" >nul || exit /b 1
+copy /Y "%TESS_DIR%\tessdata\eng.traineddata" "%STAGE%\tesseract\tessdata\" >nul || exit /b 1
+copy /Y "%TESS_DIR%\tessdata\kor.traineddata" "%STAGE%\tesseract\tessdata\" >nul || exit /b 1
 
 echo.
-echo === ¿Ï·á! ===
-echo release Æú´õ°¡ ÁØºñµÆ½À´Ï´Ù.
-echo ÀÌ¾î¼­ build_installer.bat À» ½ÇÇàÇÏ¸é ÀÌ Æú´õ·Î ¼³Ä¡ ÇÁ·Î±×·¥(exe)À» ¸¸µì´Ï´Ù.
+echo === ì™„ë£Œ! ===
+echo "%STAGE%" is ready.
+if /I "%~1"=="--internal" echo INTERNAL ONLY. Do not upload this folder.
+echo Run build_installer.bat with the same option.
 pause
+exit /b 0

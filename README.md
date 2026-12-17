@@ -73,13 +73,13 @@ python app.py
 3. 결과를 새 폴더에 복사할지, 원본 이름을 바로 바꿀지 라디오 버튼으로 고른 뒤
    "적용"을 누르면 실제로 반영됩니다.
 
-## 사내 배포용 설치 프로그램 만들기 (다른 사람 PC에 Python/Tesseract 설치 없이 바로 실행)
+## 공개·사내 배포용 설치 프로그램 만들기 (다른 사람 PC에 Python/Tesseract 설치 없이 바로 실행)
 
 두 단계입니다.
 
 **1단계 — `build_release.bat`** 더블클릭 한 번으로:
 - `app.py`를 PyInstaller로 exe 하나에 패키징 (아이콘 포함)
-- `company_aliases.json` 복사 (`company_aliases.local.json`이 있으면 그걸 우선 사용 — 아래 "회사명 별칭 사전" 참고)
+- `packaging/company_aliases.example.json`을 `release/company_aliases.json`으로 복사 (로컬·사용자 편집 사전은 읽지 않음)
 - 이 PC에 설치된 Tesseract-OCR(엔진 + 한국어/영어 언어팩)을 포터블 형태로 복사
 
 해서 `release/` 폴더를 만들어줍니다. (사전에 `setup.bat`으로 개발용 venv가
@@ -89,7 +89,20 @@ python app.py
 **2단계 — `build_installer.bat`** 더블클릭 한 번으로, `release/` 폴더를
 정식 Windows 설치 프로그램(`installer_output/QuoteRenamer_Setup.exe`)으로
 묶어줍니다. ([Inno Setup](https://jrsoftware.org/isdl.php) 필요 — 처음
-한 번만 설치하면 됨)
+한 번만 설치하면 됨). 공개 설치본은 `release/`에 남은 별칭 파일 대신
+저장소의 예시 파일을 직접 포함합니다.
+
+**사내 배포에만 실제 거래처 별칭을 동봉하려면** Git에서 제외되는
+`company_aliases.local.json`을 저장소 루트에 둔 후 CMD에서 실행하세요:
+
+```bat
+build_release.bat --internal
+build_installer.bat --internal
+```
+
+사내용은 `release_internal/` 및 `installer_output_internal/QuoteRenamer_Internal_Setup.exe`에
+생성됩니다. 사내용 폴더나 설치본은 GitHub Releases 등 공개 채널에 올리지 마세요.
+로컬 파일이 없으면 사내 빌드가 실패하며, 별칭 파일이 바뀌면 두 단계를 다시 실행해야 합니다.
 
 받는 사람은 이 설치 파일 하나만 실행하면 됩니다:
 - **관리자 권한 불필요** (현재 사용자 계정에만 설치 — 회사 PC 권한 제한과 무관하게 동작)
@@ -151,4 +164,3 @@ python quote_renamer.py "견적서_폴더" --apply --out "리네임_결과"
 ```
 새 거래처를 만나서 회사명이 이상하게 나오면, 이 파일에 `"원본에서 뽑힌 이름": "원하는 표기"`
 한 줄만 추가하면 다음부터 자동으로 적용됩니다.
-
